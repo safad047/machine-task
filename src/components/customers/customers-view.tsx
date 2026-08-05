@@ -6,7 +6,10 @@ import { Topbar, TopbarSearch } from "@/components/layout/topbar";
 import { useCustomers } from "@/lib/customers/queries";
 import { useCustomerFilters } from "@/lib/customers/use-customer-filters";
 
+import { CustomerDetailsDrawer } from "./customer-details-drawer";
+import { CustomerFormDialog } from "./customer-form-dialog";
 import { CustomerTable } from "./customer-table";
+import { DeleteCustomerDialog } from "./delete-customer-dialog";
 import { FiltersButton, FiltersDrawer, FiltersPane } from "./filters-panel";
 import { PaginationBar } from "./pagination-bar";
 import { TableSkeleton } from "./table-skeleton";
@@ -25,6 +28,10 @@ export function CustomersView() {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchInput, setSearchInput] = useState(query.search);
+  const [adding, setAdding] = useState(false);
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const debounce = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const onSearchChange = (value: string) => {
@@ -34,6 +41,15 @@ export function CustomersView() {
   };
 
   const companies = data?.companies ?? [];
+
+  // Resolved against the live list rather than held as a snapshot, so an edit
+  // refreshes the open drawer and a delete dismisses whatever it was showing.
+  const byId = (id: string | null) =>
+    id ? data?.data.find((customer) => customer.id === id) : undefined;
+
+  const viewing = byId(viewingId);
+  const editing = byId(editingId);
+  const deleting = byId(deletingId);
 
   return (
     <div className="flex min-h-0 flex-1">
@@ -70,6 +86,13 @@ export function CustomersView() {
           }
         >
           <FiltersButton count={activeFilterCount} onClick={() => setDrawerOpen(true)} />
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="inline-flex h-9 items-center rounded-md bg-amber px-3.5 text-[13px] font-semibold text-primary-foreground hover:bg-amber/90"
+          >
+            Add customer
+          </button>
         </Topbar>
 
         <div className="px-3.5 pt-5 sm:px-5.5">
@@ -108,6 +131,9 @@ export function CustomersView() {
               query={query}
               onSort={setSort}
               busy={isFetching}
+              onSelect={(customer) => setViewingId(customer.id)}
+              onEdit={(customer) => setEditingId(customer.id)}
+              onDelete={(customer) => setDeletingId(customer.id)}
             />
             <PaginationBar
               page={data.page}
@@ -120,6 +146,40 @@ export function CustomersView() {
           </>
         )}
       </div>
+
+      {/* Both forms mount on demand so react-hook-form starts from fresh
+          defaults each time rather than retaining the last session's input. */}
+      {adding ? <CustomerFormDialog open onOpenChange={setAdding} /> : null}
+
+      {editing ? (
+        <CustomerFormDialog
+          customer={editing}
+          open
+          onOpenChange={(open) => !open && setEditingId(null)}
+        />
+      ) : null}
+
+      {viewing ? (
+        <CustomerDetailsDrawer
+          customer={viewing}
+          open
+          onOpenChange={(open) => !open && setViewingId(null)}
+          onEdit={() => {
+            setEditingId(viewing.id);
+            setViewingId(null);
+          }}
+          onDelete={() => setDeletingId(viewing.id)}
+        />
+      ) : null}
+
+      {deleting ? (
+        <DeleteCustomerDialog
+          customer={deleting}
+          open
+          onOpenChange={(open) => !open && setDeletingId(null)}
+          onDeleted={() => setViewingId(null)}
+        />
+      ) : null}
     </div>
   );
 }

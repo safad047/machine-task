@@ -1,17 +1,14 @@
 import type { CustomerQuery } from "./query-schema";
+import type { CustomerListResult } from "./store";
 import type {
   CreateCustomerInput,
   Customer,
   UpdateCustomerInput,
 } from "./types";
 
-export type CustomerListResponse = {
-  data: Customer[];
-  total: number;
-  page: number;
-  pageSize: number;
-  pageCount: number;
-  unfilteredTotal: number;
+// Derived from the store's result type so the two can't drift: the GET handler
+// returns exactly this shape, spreading the query result and adding `companies`.
+export type CustomerListResponse = CustomerListResult & {
   companies: string[];
 };
 

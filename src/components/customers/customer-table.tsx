@@ -24,11 +24,17 @@ export function CustomerTable({
   query,
   onSort,
   busy,
+  onSelect,
+  onEdit,
+  onDelete,
 }: {
   customers: Customer[];
   query: CustomerQuery;
   onSort: (field: SortField) => void;
   busy?: boolean;
+  onSelect: (customer: Customer) => void;
+  onEdit: (customer: Customer) => void;
+  onDelete: (customer: Customer) => void;
 }) {
   return (
     <div
@@ -64,7 +70,13 @@ export function CustomerTable({
           {customers.map((customer) => (
             <tr
               key={customer.id}
-              className="group max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:rounded-[9px] max-md:border max-md:border-line-2 max-md:bg-card max-md:p-3 max-md:hover:border-line"
+              tabIndex={0}
+              aria-label={`View ${customer.name}`}
+              onClick={() => onSelect(customer)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") onSelect(customer);
+              }}
+              className="group cursor-pointer max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:rounded-[9px] max-md:border max-md:border-line-2 max-md:bg-card max-md:p-3 max-md:hover:border-line"
             >
               <td className={cn(CELL, "max-md:col-start-1 max-md:row-start-1")}>
                 <div className="flex items-center gap-2.5">
@@ -138,10 +150,14 @@ export function CustomerTable({
                   "w-[1%] whitespace-nowrap max-md:col-start-2 max-md:row-start-1 max-md:w-auto",
                 )}
               >
-                <div className="flex items-center justify-end gap-0.5">
+                <div
+                  className="flex items-center justify-end gap-0.5"
+                  onClick={(event) => event.stopPropagation()}
+                >
                   <button
                     type="button"
                     aria-label={`Edit ${customer.name}`}
+                    onClick={() => onEdit(customer)}
                     className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
                     <PencilIcon className="size-3.5" />
@@ -149,6 +165,7 @@ export function CustomerTable({
                   <button
                     type="button"
                     aria-label={`Delete ${customer.name}`}
+                    onClick={() => onDelete(customer)}
                     className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-brick-dim hover:text-brick"
                   >
                     <Trash2Icon className="size-3.5" />
