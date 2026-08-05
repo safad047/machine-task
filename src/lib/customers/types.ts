@@ -13,10 +13,10 @@ export const CUSTOMER_STATUSES = [
 export type CustomerStatus = (typeof CUSTOMER_STATUSES)[number];
 
 export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
-  active: "Active Customer",
+  active: "Active",
   prospect: "Prospect",
   lead: "Lead",
-  inactive: "Inactive Customer",
+  inactive: "Inactive",
   archived: "Archived",
 };
 
