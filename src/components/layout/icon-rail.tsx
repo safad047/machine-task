@@ -43,7 +43,7 @@ export function IconRail() {
         );
       })}
 
-      <ThemeToggle className="ml-auto shrink-0 sm:mt-auto sm:ml-0" />
+      <ThemeToggle className="shrink-0 max-sm:ml-auto sm:mt-auto" />
     </nav>
   );
 }
