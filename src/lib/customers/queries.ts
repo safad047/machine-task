@@ -15,6 +15,7 @@ import type { CreateCustomerInput, UpdateCustomerInput } from "./types";
 export const customerKeys = {
   all: ["customers"] as const,
   list: (query: CustomerQuery) => ["customers", "list", query] as const,
+  stats: () => ["customers", "stats"] as const,
 };
 
 export function useCustomers(query: CustomerQuery) {
@@ -24,6 +25,15 @@ export function useCustomers(query: CustomerQuery) {
     // Keeps the previous page on screen while the next one loads, so paging
     // and filtering don't flash an empty table.
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useStats() {
+  return useQuery({
+    queryKey: customerKeys.stats(),
+    queryFn: api.fetchStats,
+    // Aggregates move far less than the list, so they can stay fresh longer.
+    staleTime: 5 * 60 * 1000,
   });
 }
 

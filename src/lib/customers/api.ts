@@ -1,4 +1,5 @@
 import type { CustomerQuery } from "./query-schema";
+import type { CustomerStats } from "./stats";
 import type { CustomerListResult } from "./store";
 import type {
   CreateCustomerInput,
@@ -51,6 +52,10 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export function fetchCustomers(query: CustomerQuery): Promise<CustomerListResponse> {
   return request(`/api/customers?${buildCustomerSearchParams(query)}`);
+}
+
+export function fetchStats(): Promise<CustomerStats> {
+  return request("/api/stats");
 }
 
 export function createCustomer(input: CreateCustomerInput): Promise<Customer> {

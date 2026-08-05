@@ -181,3 +181,7 @@ export function reorderCustomers(orderedIds: string[]): Customer[] {
 
   return affected;
 }
+
+export function listCustomers(): Customer[] {
+  return getStore();
+}
