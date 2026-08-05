@@ -86,7 +86,10 @@ export function useCustomerFilters() {
         page: 1,
       }),
 
-    setPage: (page: number) => push({ ...query, page }),
+    // Clamped against the caller's page count so `?page=999` lands on the last
+    // real page instead of an empty table the empty state would blame on filters.
+    setPage: (page: number, pageCount = Number.POSITIVE_INFINITY) =>
+      push({ ...query, page: Math.min(Math.max(1, page), Math.max(1, pageCount)) }),
     setPageSize: (pageSize: CustomerQuery["pageSize"]) =>
       push({ ...query, pageSize, page: 1 }),
 

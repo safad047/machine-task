@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react";
 
 import type { CustomerQuery } from "@/lib/customers/query-schema";
 import type { SortField } from "@/lib/customers/types";
@@ -35,7 +35,11 @@ export function SortHeader({
         className="inline-flex items-center gap-1.5 tracking-[inherit] uppercase hover:text-amber"
       >
         {label}
-        {active ? <Arrow className="size-3" /> : null}
+        {active ? (
+          <Arrow aria-hidden="true" className="size-3" />
+        ) : (
+          <ArrowUpDownIcon aria-hidden="true" className="size-3 opacity-60" />
+        )}
       </button>
     </th>
   );

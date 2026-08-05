@@ -23,13 +23,21 @@ export function CustomerTable({
   customers,
   query,
   onSort,
+  busy,
 }: {
   customers: Customer[];
   query: CustomerQuery;
   onSort: (field: SortField) => void;
+  busy?: boolean;
 }) {
   return (
-    <div className="mt-4 flex-1 overflow-auto px-3.5 max-md:overflow-visible sm:px-5.5">
+    <div
+      aria-busy={busy}
+      className={cn(
+        "mt-4 flex-1 overflow-auto px-3.5 transition-opacity max-md:overflow-visible sm:px-5.5",
+        busy && "opacity-60",
+      )}
+    >
       <table className="block w-full border-separate border-spacing-0 md:table md:min-w-[1000px]">
         <thead className="max-md:hidden">
           <tr>
